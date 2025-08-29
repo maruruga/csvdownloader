@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSV Downloader – Teste rápido</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#0b0b0b;color:#eaeaea;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+.card{background:#151515;border:1px solid #2a2a2a;border-radius:16px;padding:24px;max-width:720px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+h1{font-size:20px;margin:0 0 12px}
+label{font-size:13px;color:#b9b9b9}
+textarea, input{width:100%;background:#0e0e0e;border:1px solid #2a2a2a;color:#fff;border-radius:12px;padding:12px}
+textarea{min-height:220px;resize:vertical}
+.row{display:flex;gap:12px;margin-top:12px}
+button{background:#6ee7b7;color:#0b0b0b;border:none;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+.hint{font-size:12px;color:#9a9a9a;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>CSV Downloader – Teste</h1>
+<label for="text">Cole aqui seu texto (a 1ª linha será ignorada):</label>
+<textarea id="text" placeholder="Collection: Data 1-4
+Name,1,2,3,4
+nome,Luna,Thor,Mia,Zeus"></textarea>
+<div class="row">
+<input id="filename" placeholder="dados.csv" value="dados.csv" />
+<button id="btn">Gerar CSV</button>
+</div>
+<div class="hint">Este teste faz um POST para <code>/csv</code> e baixa o arquivo.</div>
+</div>
+<script>
+async function generate(){
+const text = document.getElementById('text').value;
+const filename = document.getElementById('filename').value || 'dados.csv';
+const res = await fetch('/csv', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text, filename})});
+if(!res.ok){ alert('Erro: '+res.status); return; }
+const blob = await res.blob();
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url; a.download = filename; a.click();
+URL.revokeObjectURL(url);
+}
+document.getElementById('btn').addEventListener('click', generate);
+</script>
+</body>
+</html>
